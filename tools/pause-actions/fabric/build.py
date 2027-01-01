@@ -33,7 +33,10 @@ def build(cp, output):
     entries.update({p.relative_to(classes).as_posix():p.read_bytes() for p in classes.rglob('*.class')})
     with zipfile.ZipFile(output / Path(doc['artifactPath']).name,'w') as z:
         for name,data in sorted(entries.items()):
-            z.writestr(zipfile.ZipInfo(name,(1980,1,1,0,0,0)),data,compress_type=zipfile.ZIP_DEFLATED)
+            entry = zipfile.ZipInfo(name, (1980, 1, 1, 0, 0, 0))
+            # Pin the central directory creator byte for identical Windows and Linux output.
+            entry.create_system = 0
+            z.writestr(entry, data, compress_type=zipfile.ZIP_DEFLATED)
 
 
 if __name__=='__main__':
