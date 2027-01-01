@@ -1,15 +1,15 @@
 {
-  "repository": "Minecraft-Java-Edition",
-  "revision": "qa-without-emi",
   "status": "PASS",
   "policy": "steam-only-automatic-server-list-v1",
-  "reviewedInventorySha256": "af28041a5df8b6edd079424fb17ca4e8d57de02207e78ae1db79f64670f40bb0",
-  "files": 13,
+  "reviewedInventorySha256": "44331c6fc8b7e93b27bff8719dd9fb0ab2bb9ce5105802ae06ecefdab9c69a48",
+  "files": 14,
   "textFilesChecked": 6,
   "personalServerListsModified": false,
-  "checks": "Compared against public ac4c6e3. The remaining mods declare no EMI dependency. All shipped text checked for automatic public server seeds.",
+  "repository": "Minecraft-Java-Edition",
+  "revision": "local",
+  "review": "Reviewed Iris 1.12.3 and Sodium 0.9.4 including nested JARs. No server seeds, server-list or connection hooks. MixinQuickPlayDev checks the development environment and opens local levels only. MixinTitleScreen calls Iris.onLoadingComplete. Pause Actions and Minecraft unchanged.",
   "payloadChanges": [
-    "Removed mods/emi-1.1.24-e7edb3a+26.3+neoforge.jar; exact entry moved to legacyFiles.",
-    "Removed the obsolete EMI comment from launcher/controls-preset.txt; key mappings unchanged."
+    "Iris 1.12.3 FXnlSFOS",
+    "Sodium 0.9.4 oDyChBjA"
   ]
 }

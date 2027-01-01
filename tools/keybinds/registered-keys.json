@@ -1,11 +1,11 @@
 {
   "minecraftVersion": "26.3",
   "neoForgeVersion": "26.3.0.99",
-  "clientSha256": "e5190c0484d5ddcc01b8db75ebc37bc52e718147a1aa8bcef83b69e62f2f7838",
+  "clientSha256": "4508d006323f24fa02876310c192d739af56516eb259000ac50f0909a68c9a2d",
   "modSha256": {
-    "iris-neoforge-1.11.7+mc26.3.jar": "2260506334a17ac566ea30169ab491201208f55c1c7212bb987bc0c7c59a8d93",
+    "iris-neoforge-1.12.3+mc26.3.jar": "368430e3870eea6e6a19c33bf369dc00519364cd40abed9ef342a1e278891abf",
     "lanmc-pause-actions-1.0.2.jar": "93da6099ca5468eb548144803b0a417e7776a4859c357844b1cd925efead358b",
-    "sodium-neoforge-0.9.3-beta.1+mc26.3.jar": "2d6dc7b223f93ce5c5fcedbddacdeb175c1e65484a5bc115e954465aebc8291f"
+    "sodium-neoforge-0.9.4+mc26.3.jar": "9410909a8010ce250005bfb671ea89e623e3553c64a2f47785aabc26d1aaf916"
   },
   "mappings": [
     {

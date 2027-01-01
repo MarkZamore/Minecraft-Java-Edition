@@ -7,38 +7,38 @@
   },
   "files": [
     {
-      "path": "mods/iris-neoforge-1.11.7+mc26.3.jar",
-      "sizeBytes": 2804761,
-      "sha256": "2260506334a17ac566ea30169ab491201208f55c1c7212bb987bc0c7c59a8d93",
+      "path": "mods/iris-neoforge-1.12.3+mc26.3.jar",
+      "sizeBytes": 3184514,
+      "sha256": "368430e3870eea6e6a19c33bf369dc00519364cd40abed9ef342a1e278891abf",
       "modIds": [
         "iris"
       ],
       "projectUrl": "https://www.curseforge.com/minecraft/mc-mods/irisshaders",
-      "fileUrl": "https://www.curseforge.com/minecraft/mc-mods/irisshaders/files/9015109",
+      "fileUrl": "https://modrinth.com/mod/YL57xq9U/version/FXnlSFOS",
       "releaseType": "release",
-      "modrinthVersionId": "Ag5S66CF",
-      "downloadUrl": "https://cdn.modrinth.com/data/YL57xq9U/versions/Ag5S66CF/iris-neoforge-1.11.7%2Bmc26.3.jar",
+      "modrinthVersionId": "FXnlSFOS",
+      "downloadUrl": "https://cdn.modrinth.com/data/YL57xq9U/versions/FXnlSFOS/iris-neoforge-1.12.3%2Bmc26.3.jar",
       "authorHashes": {
-        "sha512": "302659f09e50d02a6cd96075be93aade2a2f9d709afe21d56465228fb7d7f4717566e3702a7872479df2fff9b7a5ff5b1b6047cc95e09ee6120fad5ea5857eec",
-        "sha1": "57cbbd1f58b6226c633520541c1a3ae57c019373"
+        "sha1": "83d92968367233e7bab2fa12544a8a634c122e92",
+        "sha512": "ddb645ad3e4329cc68483fde2b50856b164d56cf4e9907e9ed87b13c0e75ab3a2a088e9155040885213fcaec54d6c600a5139ca333f444483aaea998b8ce579c"
       },
       "role": "user-shader-loader"
     },
     {
-      "path": "mods/sodium-neoforge-0.9.3-beta.1+mc26.3.jar",
-      "sizeBytes": 1209577,
-      "sha256": "2d6dc7b223f93ce5c5fcedbddacdeb175c1e65484a5bc115e954465aebc8291f",
+      "path": "mods/sodium-neoforge-0.9.4+mc26.3.jar",
+      "sizeBytes": 1213088,
+      "sha256": "9410909a8010ce250005bfb671ea89e623e3553c64a2f47785aabc26d1aaf916",
       "modIds": [
         "sodium"
       ],
       "projectUrl": "https://www.curseforge.com/minecraft/mc-mods/sodium",
-      "fileUrl": "https://www.curseforge.com/minecraft/mc-mods/sodium/files/9195225",
-      "releaseType": "beta",
-      "modrinthVersionId": "SS023RVV",
-      "downloadUrl": "https://cdn.modrinth.com/data/AANobbMI/versions/SS023RVV/sodium-neoforge-0.9.3-beta.1%2Bmc26.3.jar",
+      "fileUrl": "https://modrinth.com/mod/AANobbMI/version/oDyChBjA",
+      "releaseType": "release",
+      "modrinthVersionId": "oDyChBjA",
+      "downloadUrl": "https://cdn.modrinth.com/data/AANobbMI/versions/oDyChBjA/sodium-neoforge-0.9.4%2Bmc26.3.jar",
       "authorHashes": {
-        "sha1": "c9412897122afb33007f6c0d6ee1b2248a9ebcf7",
-        "sha512": "92cdb344cb8049993685e3d81498411d4e6965a8f054c912a297bfe550937ed4792b7c1cb4efea5b5ac9c0e6c32aea777389207e481f008ce6f176b5ae6aab93"
+        "sha512": "d561955f235aeda5cf2ed975ab11d9040c6b0c7422945b476fd6f3911b6ac23a795cea4f898273568dc82b85d59073c10db2044e0c09889171cb8eec61c26f63",
+        "sha1": "ee1199a08c7c2ab33189645a09c33cc9db849af3"
       },
       "role": "required-iris-renderer"
     },

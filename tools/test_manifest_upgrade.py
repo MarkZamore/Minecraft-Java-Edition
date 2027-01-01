@@ -48,9 +48,11 @@ class UpgradeManifestTests(unittest.TestCase):
         return json.loads((output / "pack-manifest.json").read_text())
 
     def test_retired_jar_is_exact_hash_metadata_not_an_active_download(self):
-        # Both shipped EMI versions and the retired menu JARs are migration-only.
+        # Both shipped EMI versions, old renderers and retired menu JARs are migration-only.
         retired = json.loads((pathlib.Path(__file__).parent / "legacy-files.json").read_text(encoding="utf-8"))["files"]
-        self.assertEqual(5, len(retired))
+        self.assertEqual(7, len(retired))
+        self.assertTrue({"mods/iris-neoforge-1.11.7+mc26.3.jar", "mods/sodium-neoforge-0.9.3-beta.1+mc26.3.jar"}
+                        <= {row["path"] for row in retired})
         for legacy in retired:
             with self.subTest(path=legacy["path"]):
                 self.write_lock("legacy-files.json", {"files": [legacy]})

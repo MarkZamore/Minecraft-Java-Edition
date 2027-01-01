@@ -6,8 +6,8 @@
 | --- | --- |
 | Minecraft | 26.3, актуальный официальный release на 28 октября 2026 года |
 | NeoForge | 26.3.0.99 |
-| Iris | 1.11.7+mc26.3, NeoForge, Release |
-| Sodium | 0.9.3-beta.1+mc26.3, NeoForge, Beta; обязательная зависимость Iris |
+| Iris | 1.12.3+mc26.3, NeoForge, Release |
+| Sodium | 0.9.4+mc26.3, NeoForge, Release; обязательная зависимость Iris |
 | Pause Menu Actions | 1.0.2, встроенное клиентское меню LAN и жалоб |
 | Загружаемых mod ID в репозитории | 3 |
 

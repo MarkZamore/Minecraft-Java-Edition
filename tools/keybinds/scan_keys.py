@@ -17,7 +17,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parent.parent
-IRIS_SHA256 = "2260506334a17ac566ea30169ab491201208f55c1c7212bb987bc0c7c59a8d93"
+IRIS_SHA256 = "368430e3870eea6e6a19c33bf369dc00519364cd40abed9ef342a1e278891abf"
 
 
 def parse_iris_mappings(bytecode: str, native_names: dict) -> list[dict]:
@@ -124,7 +124,7 @@ def scan(client: Path, javap: str) -> dict:
     if not mappings or len({m["name"] for m in mappings}) != len(mappings):
         raise ValueError("Missing or duplicate client mappings")
     mods = {}
-    iris_opengl, iris_vulkan = None, None
+    iris_mappings = None
     import tempfile
     with tempfile.TemporaryDirectory() as temporary:
         for mod in sorted((REPO / "mods").glob("*.jar")):
@@ -145,20 +145,17 @@ def scan(client: Path, javap: str) -> dict:
                         if mod_sha != IRIS_SHA256 or origin != mod.name:
                             raise ValueError(f"{origin} constructs KeyMapping in {name}; extend registry scanning")
                         if name == "net/irisshaders/iris/Iris.class":
-                            iris_opengl = parse_iris_mappings(bytecode, native_names)
-                        elif name == "net/irisshaders/iris/IrisVKOnly.class":
-                            iris_vulkan = parse_iris_mappings(bytecode, native_names)
+                            iris_mappings = parse_iris_mappings(bytecode, native_names)
                         else:
                             raise ValueError("Unreviewed Iris key constructor: " + name)
             mods[mod.name] = mod_sha
     if IRIS_SHA256 in mods.values():
         expected = {"iris.keybind.reload": "key.keyboard.r", "iris.keybind.toggleShaders": "key.keyboard.k",
                     "iris.keybind.shaderPackSelection": "key.keyboard.i", "iris.keybind.wireframe": "key.keyboard.unknown"}
-        if (iris_opengl is None or len(iris_opengl) != 4 or
-                {row["name"]: row["default"] for row in iris_opengl} != expected or
-                iris_vulkan != [{"name": "iris.keybind.shaderPackSelection", "default": "key.keyboard.i", "category": "IRIS"}]):
-            raise ValueError("Iris OpenGL/Vulkan registration branches changed")
-        mappings.extend(iris_opengl)
+        if (iris_mappings is None or len(iris_mappings) != 4 or
+                {row["name"]: row["default"] for row in iris_mappings} != expected):
+            raise ValueError("Iris 1.12.3 registration changed")
+        mappings.extend(iris_mappings)
     runtime = json.loads((REPO / "portable-pack.json").read_text(encoding="utf-8"))
     if runtime["loader"]["type"].lower() != "neoforge":
         raise ValueError("This scanner expects the NeoForge client")
