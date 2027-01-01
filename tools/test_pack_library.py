@@ -55,7 +55,11 @@ class LibraryPublisherTests(unittest.TestCase):
         self.assertEqual("26.4.1", data["minecraftVersion"])
         self.assertEqual("fabric", data["loader"])
         self.assertEqual("minecraft-26-2", data["id"])
-        loaded = {m["id"] for m in data["mods"] if m["isLoadedMod"]}
+        self.assertEqual(set(CURRENT_MODS), {m["id"] for m in data["mods"] if not m["isLibrary"]})
+        self.assertEqual({"fabric-api"}, {m["id"] for m in data["mods"] if m["isLibrary"]})
+        inventory = data["mods"] + data.get("technicalMods", [])
+        loaded = {m["id"] for m in inventory if m["isLoadedMod"]}
+        self.assertEqual(len(inventory), len({m["id"] for m in inventory}))
         self.assertTrue(set(CURRENT_MODS) | {"fabric-api"} <= loaded)
         self.assertNotIn("emi", loaded)
         locked = json.loads((root / "tools/distribution-lock.json").read_bytes())

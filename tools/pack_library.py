@@ -165,6 +165,44 @@ def read_pack_mods(pack, shipped=None):
     return mods
 
 
+def apply_presentation(doc, policy):
+    """Split a complete loader inventory without losing nested components."""
+    rows = doc["mods"] + doc.get("technicalMods", [])
+    ids = {x["id"] for x in rows}
+    hidden, libraries = (set(policy[k]) for k in ("hiddenIds", "libraryIds"))
+    parents, names = policy.get("parents", {}), policy.get("names", {})
+    if (len(ids) != len(rows) or hidden & libraries or
+            len(hidden) != len(policy["hiddenIds"]) or len(libraries) != len(policy["libraryIds"]) or
+            not (hidden | libraries | set(parents) | set(names)) <= ids):
+        raise ValueError("Duplicate, conflicting or stale presentation IDs")
+    shown = ids - hidden - libraries
+    if not shown or not (set(parents) | set(parents.values())) <= shown:
+        raise ValueError("Invalid visible mod or addon parent")
+    if "reviewedIdsSha256" in policy:
+        import hashlib
+        if hashlib.sha256("\n".join(sorted(ids)).encode()).hexdigest() != policy["reviewedIdsSha256"]:
+            raise ValueError("Changed inventory: review library/presentation.json")
+    tree = {}
+    for row in rows:
+        key = row["id"]
+        if key in shown and not row.get("isLoadedMod", True):
+            raise ValueError("Unloaded mod in display: " + key)
+        row["isLibrary"] = key not in shown
+        row["name"] = names.get(key, row["name"])
+        parent = parents.get(key, row.get("parentId"))
+        tree[key] = row["parentId"] = parent if key in shown and parent in shown else None
+    for key in shown:
+        seen = set()
+        while key is not None:
+            if key in seen or len(seen) >= 16:
+                raise ValueError("Cyclic or too deep addon tree: " + key)
+            seen.add(key)
+            key = tree[key]
+    rows.sort(key=lambda x: (x["name"].casefold(), x["id"]))
+    doc["mods"] = [x for x in rows if x["id"] not in hidden]
+    doc["technicalMods"] = [x for x in rows if x["id"] in hidden]
+
+
 def build_library(pack, revision):
     pack = pathlib.Path(pack)
     authored = json.loads((pack / "library/content.json").read_text(encoding="utf-8-sig"))
@@ -202,6 +240,9 @@ def build_library(pack, revision):
            "name": authored["name"], "summary": authored["summary"], "description": authored["description"],
            "minecraftVersion": runtime["minecraftVersion"], "loader": runtime["loader"]["type"],
            "revision": revision, "mods": sorted(mods.values(), key=lambda m: (m["name"].casefold(), m["id"]))}
+    policy = pack / "library/presentation.json"
+    if policy.is_file():
+        apply_presentation(doc, json.loads(policy.read_bytes()))
     data = json.dumps(doc, ensure_ascii=False, indent=2).encode("utf-8") + b"\n"
     preview = (pack / "library/preview.jpg").read_bytes()
     buffer = io.BytesIO()

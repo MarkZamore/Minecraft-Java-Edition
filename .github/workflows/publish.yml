@@ -164,4 +164,4 @@ jobs:
     needs: publish
     permissions:
       contents: read
-    uses: MarkZamore/LANMinecraft/.github/workflows/verify-pack-preview.yml@419115fcde79141fc20203957e192f8bc055d802
+    uses: MarkZamore/LANMinecraft/.github/workflows/verify-pack-preview.yml@22e97a1a3f2dcef6a703adce298078889b0894a5
