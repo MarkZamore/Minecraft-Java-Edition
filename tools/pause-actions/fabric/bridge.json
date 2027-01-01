@@ -1,0 +1,72 @@
+{
+  "status": "PASS",
+  "minecraft": "26.4.1",
+  "fabricLoader": "0.20.1",
+  "java": 25,
+  "packJarSha256": "9a535a0a9801897829a837724a39928728c954db9b9b21af571a3096b1b92cf6",
+  "packBridgeClassSha256": "ae88e0537c91d691c0a066aa1264bee880dc7efed3c4ee69287787b7f2825e0a",
+  "agentSha256": "58cf1048cbfd3f46a993f7de75195aa967426fc74b2a7549c126c3d7ee1987ec",
+  "embeddedHooksSha256": "d2919c5d9eef0c2376528bd4fb8a2e68f1fac551e3b5420b1138c83bede1af4a",
+  "hookClassSha256": "10fbc682eb045732a2df425b011ac8394ddc91994eeea05b8ab3f6023f6a10d2",
+  "loggingLibraries": [
+    {
+      "name": "logging-1.7.12.jar",
+      "sha256": "3c7ac9742fa98c773275379eb1046c048b5d2ee989152a8c69e7ba696c3f8538"
+    },
+    {
+      "name": "slf4j-api-2.0.20.jar",
+      "sha256": "7e1446499b359675d8aabe6af2de86b85e72ae8a2a932c0b40d0e5ba57097439"
+    }
+  ],
+  "executions": [
+    {
+      "transportResourceAndProperty": "0.3.4",
+      "before": 0,
+      "after": 1,
+      "metadataWrites": 3,
+      "actualPackagedBridge": true,
+      "actualBootstrapHooks": true,
+      "protocolVersionOwnerNegatives": true,
+      "nativeWorkerConfinement": true,
+      "realSteamStarted": false,
+      "gameStarted": false
+    },
+    {
+      "transportResourceAndProperty": "0.3.8",
+      "before": 0,
+      "after": 1,
+      "metadataWrites": 3,
+      "actualPackagedBridge": true,
+      "actualBootstrapHooks": true,
+      "protocolVersionOwnerNegatives": true,
+      "nativeWorkerConfinement": true,
+      "realSteamStarted": false,
+      "gameStarted": false
+    },
+    {
+      "transportResourceAndProperty": "0.3.10",
+      "before": 0,
+      "after": 1,
+      "metadataWrites": 3,
+      "actualPackagedBridge": true,
+      "actualBootstrapHooks": true,
+      "protocolVersionOwnerNegatives": true,
+      "nativeWorkerConfinement": true,
+      "realSteamStarted": false,
+      "gameStarted": false
+    },
+    {
+      "transportResourceAndProperty": "later-fixture-version",
+      "before": 0,
+      "after": 1,
+      "metadataWrites": 3,
+      "actualPackagedBridge": true,
+      "actualBootstrapHooks": true,
+      "protocolVersionOwnerNegatives": true,
+      "nativeWorkerConfinement": true,
+      "realSteamStarted": false,
+      "gameStarted": false
+    }
+  ],
+  "scope": "Actual packaged bridge plus actual installed bootstrap publisher/readWorlds; explicit in-memory Minecraft/Steam service boundaries. No game main, renderer, native Steam, socket, world or real peer. Changed fixture version proves no PACK bridge pin, not compatibility with an unknown future transport interface."
+}

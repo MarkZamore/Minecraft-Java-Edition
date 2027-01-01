@@ -42,7 +42,7 @@
     },
     {
       "mappings": [
-        "key_key.socialInteractions",
+        "key_key.otherPlayers",
         "key_key.debug.focusPause"
       ],
       "key": "key.keyboard.p",
@@ -143,6 +143,14 @@
       ],
       "key": "key.keyboard.x",
       "reason": "Vanilla26.3 handleDebugKeys is gated by keyDebugModifier (F3); preserve creative toolbar load on ordinary X."
+    },
+    {
+      "mappings": [
+        "key_key.debug.environmentAttributeOptions",
+        "key_key.hotbar.5"
+      ],
+      "key": "key.keyboard.5",
+      "reason": "The debug action uses F3 and may be absent from production options."
     }
   ]
 }

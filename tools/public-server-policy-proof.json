@@ -1,15 +1,20 @@
 {
   "status": "PASS",
   "policy": "steam-only-automatic-server-list-v1",
-  "reviewedInventorySha256": "44331c6fc8b7e93b27bff8719dd9fb0ab2bb9ce5105802ae06ecefdab9c69a48",
-  "files": 14,
+  "reviewedInventorySha256": "1ea984806c8ee083d9cf40caca7bae7621e34a0fcfed42c74fe2f0667b326e75",
+  "files": 15,
   "textFilesChecked": 6,
   "personalServerListsModified": false,
   "repository": "Minecraft-Java-Edition",
   "revision": "local",
-  "review": "Reviewed Iris 1.12.3 and Sodium 0.9.4 including nested JARs. No server seeds, server-list or connection hooks. MixinQuickPlayDev checks the development environment and opens local levels only. MixinTitleScreen calls Iris.onLoadingComplete. Pause Actions and Minecraft unchanged.",
+  "review": "Reviewed 26.4.1 Fabric client, pause actions, four top-level mods, nested dependencies and resources. Fabric PackRepositoryMixin.shouldAddServerSource belongs to resource pack discovery. No multiplayer list seed, automatic public server injection or joinserver action. Private server lists are outside this delivery.",
   "payloadChanges": [
-    "Iris 1.12.3 FXnlSFOS",
-    "Sodium 0.9.4 oDyChBjA"
+    "Fabric 0.20.1 on 26.4.1",
+    "Fabric API 0.170.1",
+    "Iris 1.12.5",
+    "Sodium 0.9.4",
+    "Pause Menu Actions 1.1.0",
+    "Fabric logging patterns",
+    "Controls preset"
   ]
 }

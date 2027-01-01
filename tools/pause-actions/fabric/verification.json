@@ -1,0 +1,70 @@
+{
+  "status": "PASS",
+  "minecraft": "26.4.1",
+  "fabricLoader": "0.20.1",
+  "java": 25,
+  "jarSha256": "9a535a0a9801897829a837724a39928728c954db9b9b21af571a3096b1b92cf6",
+  "jarSizeBytes": 8648,
+  "nativeProof": {
+    "status": "PASS",
+    "actualMixinVersion": "0.8.7",
+    "engine": "org.spongepowered.asm.mixin.transformer.MixinTransformer",
+    "nativeClassOriginalBytes": 3925,
+    "nativeClassOriginalSha256": "b9a9e01020d4ed60d990dac37654c968fd52174af1397de29f989361932bc797",
+    "nativeClassTransformedBytes": 4983,
+    "generatedNativeFieldReads": 1,
+    "generatedNativeFieldWrites": 1,
+    "baseline": {
+      "nativeFinalField": true,
+      "originalActionDispatch": true
+    },
+    "execution": {
+      "assertions": 313,
+      "actualProductionPostAndRender": true,
+      "worldSettingsActionCalls": 0,
+      "actualSocialScreenConstructorAndOnClose": true,
+      "actualNativeGridButtonIdentityGeometryFocus": true,
+      "actualNativePublishedState": true,
+      "gameMainStarted": false,
+      "rendererStarted": false,
+      "recordingBoundaries": "publish(scope,int), Gui.setScreen, chat, narration, title and connection getter",
+      "discoveryNotification": "exact success-only Object API notification; throwing helper preserves hosting and feedback",
+      "nativeHostAndGuestPermissions": "commands on/off; rejected and throwing publication"
+    },
+    "host": "Fabric named client, offline Mixin engine",
+    "missingDiscoveryHelperProof": {
+      "recordingBoundaries": "publish(scope,int), Gui.setScreen, chat, narration, title and connection getter",
+      "rendererStarted": false,
+      "gameMainStarted": false,
+      "actualNativePublishedState": true,
+      "actualNativeGridButtonIdentityGeometryFocus": true,
+      "actualSocialScreenConstructorAndOnClose": true,
+      "worldSettingsActionCalls": 0,
+      "actualProductionPostAndRender": true,
+      "assertions": 308,
+      "discoveryNotification": "missing helper preserves hosting and feedback",
+      "nativeHostAndGuestPermissions": "commands on/off; rejected and throwing publication"
+    },
+    "requiredAccessorNegativeCases": [
+      {
+        "engine": "org.spongepowered.asm.mixin.transformer.MixinTransformer",
+        "status": "REJECTED",
+        "failureType": "org.spongepowered.asm.mixin.transformer.throwables.MixinTransformerError",
+        "case": "missing-field"
+      },
+      {
+        "engine": "org.spongepowered.asm.mixin.transformer.MixinTransformer",
+        "case": "wrong-field-type",
+        "failureType": "org.spongepowered.asm.mixin.transformer.throwables.MixinTransformerError",
+        "status": "REJECTED"
+      }
+    ]
+  },
+  "nativeRuntimeInput": {
+    "clientJarName": "client.jar",
+    "clientJarSha256": "32a48281531d930e37901a7dda4bfa945f4ad92cbd3bd00308bfcc63a52809a1",
+    "buttonClassSha256": "b9a9e01020d4ed60d990dac37654c968fd52174af1397de29f989361932bc797",
+    "buttonClassSizeBytes": 3925
+  },
+  "scope": "Actual packaged accessor/config and Sponge Mixin engine; actual native button, events and published-state getter. Explicit network/UI-feedback boundaries; no game main, renderer, event bus discovery or user world."
+}

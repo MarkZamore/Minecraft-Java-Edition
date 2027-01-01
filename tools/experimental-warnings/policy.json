@@ -2,10 +2,10 @@
   "schemaVersion": 1,
   "policy": "skip-experimental-world-confirmation-v1",
   "platform": {
-    "minecraftVersion": "26.3",
+    "minecraftVersion": "26.4.1",
     "loader": {
-      "type": "neoforge",
-      "version": "26.3.0.99"
+      "type": "fabric",
+      "version": "0.20.1"
     }
   },
   "files": {
@@ -27,6 +27,6 @@
     "revision": "8ec58c2dda19cda4ad081117bb21c240d0c2dc7a",
     "sha256": "fcc9daadc37389233d59848917000f031be554c6c8ffdb8788e59047973d62d6"
   },
-  "nativeProof": "Mojang client bytecode 1.16.5, 1.18.2, 1.19.2, 1.20.1, 1.21.1, 26.3 analyzed with ASM BasicVerifier.",
+  "nativeProof": "26.4.1 client SHA256 32a48281531d930e37901a7dda4bfa945f4ad92cbd3bd00308bfcc63a52809a1 NativeBytecodeProbe PASS classes=1 analyzedMethods=52",
   "jvmProof": "Java 8, 21 and 25 -Xverify:all callback/lifecycle branch probes. Full modded clients and visual UI NOT RUN."
 }

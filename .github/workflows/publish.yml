@@ -1,4 +1,4 @@
-name: Publish Minecraft 26.3 pack
+name: Publish Minecraft Java Edition
 
 on:
   push:
@@ -16,7 +16,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       # No disk-freeing step and no fetch of oversized files: this pack is a
-      # small locked NeoForge pack. Everything it ships is in the tree.
+      # small locked Fabric pack. Everything it ships is in the tree.
       - name: Checkout
         uses: actions/checkout@v7
         with:
@@ -38,14 +38,16 @@ jobs:
       # post-creation world settings or the separate wide LAN row.
       - name: Verify native pause actions
         run: |
-          mkdir -p "$RUNNER_TEMP/pause-actions"
-          python -B tools/pause-actions/build.py --output "$RUNNER_TEMP/pause-actions/lanmc-pause-actions-1.0.2.jar"
-          cmp mods/lanmc-pause-actions-1.0.2.jar "$RUNNER_TEMP/pause-actions/lanmc-pause-actions-1.0.2.jar"
-          python -B tools/pause-actions/verify_native.py --jar mods/lanmc-pause-actions-1.0.2.jar
+          work="$RUNNER_TEMP/pause-actions"
+          python -B tools/pause-actions/fabric/resolve.py "$work"
+          python -B tools/network-logging-proof/verify_fabric.py "$work/classpath.txt"
+          python -B tools/pause-actions/fabric/build.py "$work/classpath.txt" "$work"
+          cmp mods/lanmc-pause-actions-1.1.0.jar "$work/lanmc-pause-actions-1.1.0.jar"
+          python -B tools/pause-actions/verify_native.py --cache-dir "$work" --jar mods/lanmc-pause-actions-1.1.0.jar
 
       - name: Check the controls preset
-        if: ${{ hashFiles('launcher/controls-preset.txt') != '' }}
         run: |
+          python -B tools/keybinds/scan_keys.py --client "$RUNNER_TEMP/pause-actions/client.jar" --verify
           python tools/keybinds/build_preset.py --check
           python tools/keybinds/check_preset.py
           python -B -m unittest discover -s tools/keybinds -p test_preset.py

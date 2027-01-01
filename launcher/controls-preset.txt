@@ -1,5 +1,5 @@
-# Minecraft 26.3 controls preset: standard vanilla controls.
-# Complete vanilla and Iris OpenGL mappings.
+# Minecraft 26.4.1 controls preset: standard vanilla controls.
+# Complete vanilla and Iris mappings.
 # Vanilla spectator/debug overlaps are deliberate; see tools/keybinds/design.md.
 # Generated with python tools/keybinds/build_preset.py.
 
@@ -16,6 +16,7 @@ key_key.sprint:key.keyboard.left.control
 key_key.inventory:key.keyboard.e
 key_key.swapOffhand:key.keyboard.f
 key_key.drop:key.keyboard.q
+key_key.repeatRecipeOrTrade:key.keyboard.u
 
 # --- GAMEPLAY ---
 key_key.use:key.mouse.right
@@ -27,7 +28,7 @@ key_key.chat:key.keyboard.t
 key_key.playerlist:key.keyboard.tab
 key_key.command:key.keyboard.slash
 key_key.friends:key.keyboard.o
-key_key.socialInteractions:key.keyboard.p
+key_key.otherPlayers:key.keyboard.p
 
 # --- MISC ---
 key_key.screenshot:key.keyboard.f2
@@ -82,6 +83,7 @@ key_key.debug.fpsCharts:key.keyboard.2
 key_key.debug.networkCharts:key.keyboard.3
 key_key.debug.lightmapTexture:key.keyboard.4
 key_key.debug.improvedTransparency:key.keyboard.x
+key_key.debug.environmentAttributeOptions:key.keyboard.5
 
 # --- IRIS ---
 key_iris.keybind.reload:key.keyboard.r

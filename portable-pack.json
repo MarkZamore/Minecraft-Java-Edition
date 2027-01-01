@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "minecraftVersion": "26.3",
+  "minecraftVersion": "26.4.1",
   "loader": {
-    "type": "neoforge",
-    "version": "26.3.0.99"
+    "type": "fabric",
+    "version": "0.20.1"
   }
 }

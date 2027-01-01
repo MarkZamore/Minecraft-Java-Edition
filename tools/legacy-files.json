@@ -35,6 +35,21 @@
       "path": "mods/sodium-neoforge-0.9.3-beta.1+mc26.3.jar",
       "sizeBytes": 1209577,
       "sha256": "2d6dc7b223f93ce5c5fcedbddacdeb175c1e65484a5bc115e954465aebc8291f"
+    },
+    {
+      "path": "mods/iris-neoforge-1.12.3+mc26.3.jar",
+      "sizeBytes": 3184514,
+      "sha256": "368430e3870eea6e6a19c33bf369dc00519364cd40abed9ef342a1e278891abf"
+    },
+    {
+      "path": "mods/sodium-neoforge-0.9.4+mc26.3.jar",
+      "sizeBytes": 1213088,
+      "sha256": "9410909a8010ce250005bfb671ea89e623e3553c64a2f47785aabc26d1aaf916"
+    },
+    {
+      "path": "mods/lanmc-pause-actions-1.0.2.jar",
+      "sizeBytes": 14601,
+      "sha256": "93da6099ca5468eb548144803b0a417e7776a4859c357844b1cd925efead358b"
     }
   ]
 }

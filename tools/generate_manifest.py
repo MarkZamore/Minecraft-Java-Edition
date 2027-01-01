@@ -171,8 +171,17 @@ def validate_pause_actions(pack: Path, portable: dict, shipped: list[str]) -> No
     this pack's CI also unconditionally builds/probes the source component.
     """
     source = pack / "tools/pause-actions/contract.json"
+    fabric = (portable.get("loader") or {}).get("type") == "fabric"
+    if fabric:
+        source = source.parent / "fabric/contract.json"
     if not source.is_file():
+        if fabric:
+            fail("missing mandatory pause-actions source contract")
         return
+    expected_contract = PAUSE_ACTIONS_CONTRACT
+    if fabric:
+        expected_contract = dict(expected_contract, modVersion="1.1.0", reportsTranslationKey="lanmc.pause.reports",
+                                 artifactPath="mods/lanmc-pause-actions-1.1.0.jar")
 
     def unique_object(pairs):
         result = {}
@@ -199,7 +208,7 @@ def validate_pause_actions(pack: Path, portable: dict, shipped: list[str]) -> No
 
     def read_contract(data):
         contract = read_json(data)
-        if not same_typed_value(contract, PAUSE_ACTIONS_CONTRACT):
+        if not same_typed_value(contract, expected_contract):
             raise ValueError("pause-actions contract or source project identity differs")
         return contract
 
@@ -211,8 +220,8 @@ def validate_pause_actions(pack: Path, portable: dict, shipped: list[str]) -> No
         if rel not in shipped or not (pack / rel).is_file():
             fail("required pause-actions component is missing: " + rel)
         loader = portable.get("loader")
-        if not isinstance(loader, dict) or loader.get("type") != "neoforge":
-            fail("pause-actions requires its verified NeoForge client implementation")
+        if not isinstance(loader, dict) or loader.get("type") not in ("neoforge", "fabric"):
+            fail("pause-actions requires its verified client loader")
 
         jvm_rel = "launcher/jvm-args.txt"
         if jvm_rel not in shipped or not (pack / jvm_rel).is_file():
@@ -236,7 +245,7 @@ def validate_pause_actions(pack: Path, portable: dict, shipped: list[str]) -> No
                 continue
             if Path(active).name.casefold().startswith("lanmc-world-menu-") or any(
                     mod["id"] == "lanmc_world_menu" and mod["isLoadedMod"]
-                    for mod in read_mods((pack / active).read_bytes(), active, loader="neoforge")):
+                    for mod in read_mods((pack / active).read_bytes(), active, loader=loader["type"])):
                 fail("retired world-menu helper must not be active: " + active)
 
         with zipfile.ZipFile(pack / rel) as archive:
@@ -244,6 +253,10 @@ def validate_pause_actions(pack: Path, portable: dict, shipped: list[str]) -> No
                      PAUSE_ACTIONS_MIXINS, "lanmc/pauseactions/mixin/ButtonActionAccessor.class",
                      "lanmc/pauseactions/PauseActions.class",
                      "lanmc/pauseactions/SteamWorldDiscovery.class")
+            if fabric:
+                locale_paths = ["assets/lanmc_pause_actions/lang/" + name + ".json" for name in ("ru_ru", "en_us")]
+                names = ("fabric.mod.json", *names[1:], "lanmc/pauseactions/mixin/PauseScreenMixin.class",
+                         "META-INF/LICENSE.txt", *locale_paths)
             for name in names:
                 entries = [entry for entry in archive.infolist()
                            if entry.filename.casefold() == name.casefold()]
@@ -252,20 +265,37 @@ def validate_pause_actions(pack: Path, portable: dict, shipped: list[str]) -> No
                     fail("pause-actions requires one exact component entry: " + name)
             if read_contract(archive.read(PAUSE_ACTIONS_EMBEDDED_CONTRACT)) != contract:
                 fail("pause-actions JAR does not embed its source contract")
-            metadata = tomllib.loads(archive.read(names[0]).decode("utf-8-sig"))
-            mods = metadata.get("mods")
-            if (metadata.get("modLoader") != "javafml" or not isinstance(mods, list) or
-                    len(mods) != 1 or not isinstance(mods[0], dict) or
-                    mods[0].get("modId") != contract["modId"] or
-                    mods[0].get("version") != contract["modVersion"] or
-                    mods[0].get("displayURL") != contract["projectUrl"] or
-                    metadata.get("mixins") != [{"config": PAUSE_ACTIONS_MIXINS}]):
-                fail("pause-actions JAR root identity or required mixin registration differs")
+            if fabric:
+                for filename in locale_paths:
+                    labels = read_json(archive.read(filename))
+                    caption = labels.get(contract["reportsTranslationKey"]) if isinstance(labels, dict) else None
+                    if not isinstance(caption, str) or not caption.strip() or caption == contract["reportsTranslationKey"]:
+                        fail("Missing localized report button in " + filename)
+                meta = read_json(archive.read(names[0]))
+                if (not isinstance(meta, dict) or meta.get("schemaVersion") != 1
+                        or meta.get("id") != contract["modId"] or meta.get("version") != contract["modVersion"]
+                        or meta.get("environment") != "client" or meta.get("mixins") != [PAUSE_ACTIONS_MIXINS]
+                        or not isinstance(meta.get("contact"), dict)
+                        or meta["contact"].get("homepage") != contract["projectUrl"]
+                        or meta.get("license") != "MIT"
+                        or meta.get("depends") != {"minecraft": portable["minecraftVersion"],
+                                                   "fabricloader": ">=" + loader["version"], "java": ">=25"}):
+                    fail("Fabric pause-actions metadata or loader mismatch")
+            else:
+                metadata = tomllib.loads(archive.read(names[0]).decode("utf-8-sig"))
+                mods = metadata.get("mods")
+                if (metadata.get("modLoader") != "javafml" or not isinstance(mods, list) or
+                        len(mods) != 1 or not isinstance(mods[0], dict) or
+                        mods[0].get("modId") != contract["modId"] or
+                        mods[0].get("version") != contract["modVersion"] or
+                        mods[0].get("displayURL") != contract["projectUrl"] or
+                        metadata.get("mixins") != [{"config": PAUSE_ACTIONS_MIXINS}]):
+                    fail("pause-actions JAR root identity or required mixin registration differs")
             mixins = read_json(archive.read(PAUSE_ACTIONS_MIXINS))
             injectors = mixins.get("injectors") if isinstance(mixins, dict) else None
             if (not isinstance(mixins, dict) or mixins.get("required") is not True or
                     mixins.get("package") != "lanmc.pauseactions.mixin" or
-                    mixins.get("client") != ["ButtonActionAccessor"] or
+                    mixins.get("client") != (["ButtonActionAccessor", "PauseScreenMixin"] if fabric else ["ButtonActionAccessor"]) or
                     mixins.get("mixins", []) != [] or mixins.get("server", []) != [] or
                     not isinstance(injectors, dict) or type(injectors.get("defaultRequire")) is not int or
                     injectors["defaultRequire"] != 1):

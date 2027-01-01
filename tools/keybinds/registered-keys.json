@@ -1,11 +1,12 @@
 {
-  "minecraftVersion": "26.3",
-  "neoForgeVersion": "26.3.0.99",
-  "clientSha256": "4508d006323f24fa02876310c192d739af56516eb259000ac50f0909a68c9a2d",
+  "minecraftVersion": "26.4.1",
+  "fabricLoaderVersion": "0.20.1",
+  "clientSha256": "32a48281531d930e37901a7dda4bfa945f4ad92cbd3bd00308bfcc63a52809a1",
   "modSha256": {
-    "iris-neoforge-1.12.3+mc26.3.jar": "368430e3870eea6e6a19c33bf369dc00519364cd40abed9ef342a1e278891abf",
-    "lanmc-pause-actions-1.0.2.jar": "93da6099ca5468eb548144803b0a417e7776a4859c357844b1cd925efead358b",
-    "sodium-neoforge-0.9.4+mc26.3.jar": "9410909a8010ce250005bfb671ea89e623e3553c64a2f47785aabc26d1aaf916"
+    "fabric-api-0.170.1+26.4.1.jar": "f12968c58ba86ada3840f3cab59db7e695974498b7aa85f7b8c759201a1f977b",
+    "iris-fabric-1.12.5+mc26.4.1.jar": "86b1bc1c18d1ea41d2a752a35ec1f1b4bf2fc0f5c957fda5895ba1fcc247f51d",
+    "lanmc-pause-actions-1.1.0.jar": "9a535a0a9801897829a837724a39928728c954db9b9b21af571a3096b1b92cf6",
+    "sodium-fabric-0.9.4+mc26.4.jar": "bc0ba7ee823b83b141064d7cc6a6c4ad1c364675ca9004d0bfa39dcb3e1004ce"
   },
   "mappings": [
     {
@@ -59,6 +60,11 @@
       "category": "INVENTORY"
     },
     {
+      "name": "key.repeatRecipeOrTrade",
+      "default": "key.keyboard.r",
+      "category": "INVENTORY"
+    },
+    {
       "name": "key.use",
       "default": "key.mouse.right",
       "category": "GAMEPLAY"
@@ -94,7 +100,7 @@
       "category": "MULTIPLAYER"
     },
     {
-      "name": "key.socialInteractions",
+      "name": "key.otherPlayers",
       "default": "key.keyboard.p",
       "category": "MULTIPLAYER"
     },
@@ -316,6 +322,11 @@
     {
       "name": "key.debug.improvedTransparency",
       "default": "key.keyboard.x",
+      "category": "DEBUG"
+    },
+    {
+      "name": "key.debug.environmentAttributeOptions",
+      "default": "key.keyboard.5",
       "category": "DEBUG"
     },
     {

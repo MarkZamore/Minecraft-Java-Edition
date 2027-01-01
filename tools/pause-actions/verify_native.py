@@ -22,7 +22,10 @@ MARKER = "ACTUAL_MIXIN_BUTTON_ACCESSOR_PASS "
 
 
 def verify(pack: Path, jar: Path, cache: Path, report: Path | None = None) -> dict:
-    inputs = build.resolve_inputs(pack, cache)
+    from types import SimpleNamespace
+    paths = (cache/'classpath.txt').read_text(encoding="utf8").strip().split(os.pathsep)
+    inputs = SimpleNamespace(classpath=list(map(Path, paths)), minecraft_version="26.4.1",
+                             java_version=25, resource_format=(104,0), data_format=(129,0))
     button_entry = 'net/minecraft/client/gui/components/Button.class'
     native_client = None
     button_bytes = None
@@ -36,12 +39,9 @@ def verify(pack: Path, jar: Path, cache: Path, report: Path | None = None) -> di
                 break
     if native_client is None or button_bytes is None:
         raise ValueError('Actual native Button provider is absent from the resolved classpath')
-    vanilla = (cache / 'versions' / inputs.minecraft_version / 'client.jar').resolve()
-    if native_client == vanilla:
-        raise ValueError('Native proof requires the NeoForge patched client before the raw vanilla fallback')
+    if build.digest(native_client) != "32a48281531d930e37901a7dda4bfa945f4ad92cbd3bd00308bfcc63a52809a1":
+        raise ValueError("Expected the verified 26.4.1 named client")
     button_sha = hashlib.sha256(button_bytes).hexdigest()
-    if (inputs.minecraft_version, inputs.neoforge_version) == ('26.3', '26.3.0.99') and button_sha != 'a3c5bf37aac82e360913080768fdf2005506afb9a0124e3466ee0a4d1bf6de7a':
-        raise ValueError('Button bytes differ from the verified actual NeoForge 26.3.0.99 runtime target')
     native_input = {'clientJarName': native_client.name, 'clientJarSha256': build.digest(native_client),
                     'buttonClassSha256': button_sha, 'buttonClassSizeBytes': len(button_bytes)}
     with zipfile.ZipFile(jar) as archive:
@@ -49,17 +49,13 @@ def verify(pack: Path, jar: Path, cache: Path, report: Path | None = None) -> di
         if len(names) != len(set(names)) or any(name.endswith('.class') and not name.startswith('lanmc/pauseactions/') for name in names):
             raise ValueError('Component contains duplicate entries or foreign classes')
         config = json.loads(archive.read('lanmc-pause-actions.mixins.json'))
-        if config.get('required') is not True or config.get('package') != 'lanmc.pauseactions.mixin' or config.get('client') != ['ButtonActionAccessor'] or config.get('mixins'):
+        if config.get('required') is not True or config.get('package') != 'lanmc.pauseactions.mixin' or config.get('client') != ['ButtonActionAccessor', 'PauseScreenMixin'] or config.get('mixins'):
             raise ValueError('Expected a mandatory client-only production accessor configuration')
-        metadata = tomllib.loads(archive.read('META-INF/neoforge.mods.toml').decode('utf-8'))
-        if metadata.get('mixins') != [{'config': 'lanmc-pause-actions.mixins.json'}]:
-            raise ValueError('The packaged Mixin config is not declared in native NeoForge metadata')
-        if metadata.get('modLoader') != 'javafml' or metadata.get('license') != 'MIT' or metadata.get('mods', [{}])[0].get('modId') != 'lanmc_pause_actions':
-            raise ValueError('Unexpected mod identity, loader or license')
-        for dependency, version in [('minecraft', inputs.minecraft_version), ('neoforge', inputs.neoforge_version)]:
-            matches = [item for item in metadata.get('dependencies', {}).get('lanmc_pause_actions', []) if item.get('modId') == dependency]
-            if len(matches) != 1 or matches[0].get('side') != 'CLIENT' or matches[0].get('versionRange') != f'[{version},)' or matches[0].get('type') != 'required':
-                raise ValueError('Unexpected required client runtime dependency')
+        meta = json.loads(archive.read("fabric.mod.json"))
+        if (meta["mixins"] != ["lanmc-pause-actions.mixins.json"] or meta["environment"] != "client"
+                or meta["id"] != "lanmc_pause_actions" or meta["license"] != "MIT"
+                or meta["depends"]["minecraft"] != inputs.minecraft_version):
+            raise ValueError("Expected mandatory Fabric client mixin and license")
         archive.read('META-INF/LICENSE.txt')
     sources = sorted((HERE / 'probe').rglob('*.java'))
     if not sources:
@@ -73,7 +69,7 @@ def verify(pack: Path, jar: Path, cache: Path, report: Path | None = None) -> di
         shutil.copytree(HERE / 'probe' / 'resources', classes, dirs_exist_ok=True)
         runtime_args = ['-Xverify:all', '-Djava.awt.headless=true', f'-Duser.home={work / "home"}',
                         f'-Dpauseactions.probe.minecraftVersion={inputs.minecraft_version}',
-                        f'-Dpauseactions.probe.neoforgeVersion={inputs.neoforge_version}',
+
                         '-Dmixin.service=proof.host.OfflineMixinService', '-classpath',
                         os.pathsep.join(str(path.resolve()) for path in [classes, *classpath]),
                         'proof.host.MixinEngineProbe', str(work / 'result'), str(jar.resolve()),
@@ -127,7 +123,7 @@ def verify(pack: Path, jar: Path, cache: Path, report: Path | None = None) -> di
                 raise RuntimeError(f'Actual Mixin did not reject malformed required target field: {case}\n' + fault.stdout[-3000:] + fault.stderr[-1000:])
             negative_proofs.append(json.loads(rejected[0]))
         native['requiredAccessorNegativeCases'] = negative_proofs
-    proof = {'status': 'PASS', 'minecraft': inputs.minecraft_version, 'neoforge': inputs.neoforge_version,
+    proof = {'status': 'PASS', 'minecraft': inputs.minecraft_version, 'fabricLoader': '0.20.1',
              'java': inputs.java_version, 'jarSha256': build.digest(jar), 'jarSizeBytes': jar.stat().st_size,
              'nativeProof': native,
              'nativeRuntimeInput': native_input,

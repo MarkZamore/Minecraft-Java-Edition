@@ -29,7 +29,8 @@ def sha256(data: bytes) -> str:
 
 
 def verify(pack: Path, jar: Path, agent: Path, cache: Path, report: Path | None) -> dict:
-    inputs = build.resolve_inputs(pack, cache)
+    from types import SimpleNamespace
+    inputs = SimpleNamespace(minecraft_version="26.4.1", java_version=25, classpath=[Path(p) for p in (cache/'classpath.txt').read_text(encoding='utf8').strip().split(os.pathsep)])
     # Keep the native game JARs off this fixture classpath. Only genuine logging
     # dependencies are needed to initialize the actual packaged bridge class.
     logging = []
@@ -57,7 +58,7 @@ def verify(pack: Path, jar: Path, agent: Path, cache: Path, report: Path | None)
         # The second fixture version is deliberately different. Matching that
         # resource/property tests absence of a transport pin in the PACK bridge;
         # it does not certify an unknown author's future transport interface.
-        for version in ["0.3.4", "later-fixture-version"]:
+        for version in ["0.3.4", "0.3.8", "0.3.10", "later-fixture-version"]:
             (classes / "e4steam-version.properties").write_text("version=" + version + "\n", encoding="utf-8")
             arguments = ["-Xverify:all", "-Djava.awt.headless=true",
                          "-Xbootclasspath/a:" + str(hooks.resolve()),
@@ -76,7 +77,7 @@ def verify(pack: Path, jar: Path, agent: Path, cache: Path, report: Path | None)
                 raise RuntimeError(f"Actual bridge integration failed; see {log}\n"
                                    + result.stdout[-3000:] + result.stderr[-2000:])
             proofs.append({"transportResourceAndProperty": version, **json.loads(rows[0])})
-    proof = {"status": "PASS", "minecraft": inputs.minecraft_version, "neoforge": inputs.neoforge_version,
+    proof = {"status": "PASS", "minecraft": inputs.minecraft_version, "fabricLoader": "0.20.1",
              "java": inputs.java_version, "packJarSha256": build.digest(jar),
              "packBridgeClassSha256": sha256(bridge_bytes), "agentSha256": build.digest(agent),
              "embeddedHooksSha256": sha256(hooks_bytes), "hookClassSha256": hook_sha,

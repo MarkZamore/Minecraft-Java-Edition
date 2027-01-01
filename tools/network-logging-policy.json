@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
   "kind": "pack-owned-bounded-network-logging",
-  "minecraftVersion": "26.3",
+  "minecraftVersion": "26.4.1",
   "config": {
     "path": "config/log4j2.xml",
-    "sizeBytes": 4617,
-    "sha256": "9e7b9918b6ede54f7393ed3d307e51a2edb032b98c12f069f5df976bcf940b89"
+    "sizeBytes": 4518,
+    "sha256": "0eb370dc5855a83d3b31911898f64282ef61f5794c889c21f091511df6cdfe71"
   },
   "jvmSelector": "-Dlog4j.configurationFile=config/log4j2.xml",
   "ownership": "config/log4j2.xml",
@@ -16,5 +16,5 @@
     "Skipping packet due to errors",
     "Timeout"
   ],
-  "referenceConfigSha256": "9e7b9918b6ede54f7393ed3d307e51a2edb032b98c12f069f5df976bcf940b89"
+  "referenceConfigSha256": "0eb370dc5855a83d3b31911898f64282ef61f5794c889c21f091511df6cdfe71"
 }

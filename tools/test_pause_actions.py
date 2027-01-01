@@ -266,5 +266,53 @@ class PauseActionsPublicationTests(unittest.TestCase):
         self.assertEqual(0, manifest["modCount"])
 
 
+class FabricPausePublicationTests(unittest.TestCase):
+    def setUp(self):
+        import shutil
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.pack = Path(temp.name)
+        base = Path(__file__).resolve().parents[1]
+        self.portable = json.loads((base / "portable-pack.json").read_bytes())
+        self.contract = self.pack / "tools/pause-actions/fabric/contract.json"
+        self.artifact = "mods/lanmc-pause-actions-1.1.0.jar"
+        self.files = [self.artifact, "launcher/jvm-args.txt"]
+        for relative in [*self.files, self.contract.relative_to(self.pack)]:
+            target = self.pack / relative
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(base / relative, target)
+
+    def validate(self):
+        generate_manifest.validate_pause_actions(self.pack, self.portable, self.files)
+
+    def test_actual_fabric_component(self):
+        self.validate()
+
+    def test_missing_contract_is_not_generic(self):
+        self.contract.unlink()
+        with self.assertRaises(SystemExit):
+            self.validate()
+
+    def test_wrong_fabric_loader(self):
+        self.portable["loader"]["version"] = "0.19.0"
+        with self.assertRaises(SystemExit):
+            self.validate()
+
+    def test_required_fabric_resources(self):
+        jar = self.pack / self.artifact
+        original = jar.read_bytes()
+        for resource in ["lanmc/pauseactions/mixin/PauseScreenMixin.class",
+                         "assets/lanmc_pause_actions/lang/en_us.json",
+                         "assets/lanmc_pause_actions/lang/ru_ru.json",
+                         "META-INF/LICENSE.txt", "fabric.mod.json"]:
+            with self.subTest(resource=resource):
+                with zipfile.ZipFile(io.BytesIO(original)) as source, zipfile.ZipFile(jar, "w") as target:
+                    for name in source.namelist():
+                        if name != resource:
+                            target.writestr(name, source.read(name))
+                with self.assertRaises(SystemExit):
+                    self.validate()
+
+
 if __name__ == "__main__":
     unittest.main()

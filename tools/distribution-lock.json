@@ -1,59 +1,135 @@
 {
   "schemaVersion": 1,
-  "minecraftVersion": "26.3",
+  "minecraftVersion": "26.4.1",
   "loader": {
-    "type": "neoforge",
-    "version": "26.3.0.99"
+    "type": "fabric",
+    "version": "0.20.1"
   },
   "files": [
     {
-      "path": "mods/iris-neoforge-1.12.3+mc26.3.jar",
-      "sizeBytes": 3184514,
-      "sha256": "368430e3870eea6e6a19c33bf369dc00519364cd40abed9ef342a1e278891abf",
-      "modIds": [
-        "iris"
-      ],
-      "projectUrl": "https://www.curseforge.com/minecraft/mc-mods/irisshaders",
-      "fileUrl": "https://modrinth.com/mod/YL57xq9U/version/FXnlSFOS",
-      "releaseType": "release",
-      "modrinthVersionId": "FXnlSFOS",
-      "downloadUrl": "https://cdn.modrinth.com/data/YL57xq9U/versions/FXnlSFOS/iris-neoforge-1.12.3%2Bmc26.3.jar",
-      "authorHashes": {
-        "sha1": "83d92968367233e7bab2fa12544a8a634c122e92",
-        "sha512": "ddb645ad3e4329cc68483fde2b50856b164d56cf4e9907e9ed87b13c0e75ab3a2a088e9155040885213fcaec54d6c600a5139ca333f444483aaea998b8ce579c"
+      "projectUrl": "https://modrinth.com/mod/P7dR8mSH",
+      "fileUrl": "https://modrinth.com/mod/P7dR8mSH/version/PBs6hru1",
+      "hashes": {
+        "sha512": "376b56e67cd1fba6d07580b5fe905e7a8ae9b624aa19ea5014cee05e077c72153f50a03b6c23dc8f3f28069c86418260149201a787eb21a7aed4c07852d0f5f4",
+        "sha1": "d78a69488620b6a8b3cd890c750adc2ebd03b312"
       },
-      "role": "user-shader-loader"
+      "downloadUrl": "https://cdn.modrinth.com/data/P7dR8mSH/versions/PBs6hru1/fabric-api-0.170.1%2B26.4.1.jar",
+      "path": "mods/fabric-api-0.170.1+26.4.1.jar",
+      "sha256": "f12968c58ba86ada3840f3cab59db7e695974498b7aa85f7b8c759201a1f977b",
+      "sizeBytes": 1846734,
+      "role": "fabric-api",
+      "modIds": [
+        "fabric-advancement-api-v1",
+        "fabric-api",
+        "fabric-api-base",
+        "fabric-api-lookup-api-v1",
+        "fabric-biome-api-v1",
+        "fabric-block-api-v1",
+        "fabric-block-getter-api-v2",
+        "fabric-command-api-v2",
+        "fabric-content-registries-v0",
+        "fabric-convention-tags-v2",
+        "fabric-crash-report-info-v1",
+        "fabric-creative-tab-api-v1",
+        "fabric-data-attachment-api-v1",
+        "fabric-data-generation-api-v1",
+        "fabric-debug-api-v1",
+        "fabric-dimensions-v1",
+        "fabric-entity-events-v1",
+        "fabric-events-interaction-v0",
+        "fabric-game-rule-api-v1",
+        "fabric-item-api-v1",
+        "fabric-key-mapping-api-v1",
+        "fabric-lifecycle-events-v1",
+        "fabric-loot-api-v3",
+        "fabric-menu-api-v1",
+        "fabric-message-api-v1",
+        "fabric-mod-protocol-api-v1",
+        "fabric-model-loading-api-v1",
+        "fabric-networking-api-v1",
+        "fabric-object-builder-api-v1",
+        "fabric-particles-v1",
+        "fabric-permission-api-v1",
+        "fabric-recipe-api-v1",
+        "fabric-registry-sync-v0",
+        "fabric-renderer-api-v1",
+        "fabric-renderer-indigo",
+        "fabric-rendering-fluids-v1",
+        "fabric-rendering-v1",
+        "fabric-resource-conditions-api-v1",
+        "fabric-resource-loader-v0",
+        "fabric-resource-loader-v1",
+        "fabric-screen-api-v1",
+        "fabric-serialization-api-v1",
+        "fabric-sound-api-v1",
+        "fabric-tag-api-v1",
+        "fabric-transfer-api-v1",
+        "fabric-transitive-access-wideners-v1"
+      ],
+      "releaseType": "release"
     },
     {
-      "path": "mods/sodium-neoforge-0.9.4+mc26.3.jar",
-      "sizeBytes": 1213088,
-      "sha256": "9410909a8010ce250005bfb671ea89e623e3553c64a2f47785aabc26d1aaf916",
+      "projectUrl": "https://modrinth.com/mod/AANobbMI",
+      "fileUrl": "https://modrinth.com/mod/AANobbMI/version/Q5eO2uNw",
+      "hashes": {
+        "sha512": "e4dea8840af5397584f0b665b6acc551ce0170e41f47428b11f18755269203c7ab3133d89e171ea28af14dfdad279e328252246e7d1d137315e258df6cb3f391",
+        "sha1": "db5d21e783f2cf8d8beaaca2e4e41acf39368463"
+      },
+      "downloadUrl": "https://cdn.modrinth.com/data/AANobbMI/versions/Q5eO2uNw/sodium-fabric-0.9.4%2Bmc26.4.jar",
+      "path": "mods/sodium-fabric-0.9.4+mc26.4.jar",
+      "sha256": "bc0ba7ee823b83b141064d7cc6a6c4ad1c364675ca9004d0bfa39dcb3e1004ce",
+      "sizeBytes": 2228088,
+      "role": "required-iris-renderer",
       "modIds": [
+        "fabric-api-base",
+        "fabric-block-getter-api-v2",
+        "fabric-lifecycle-events-v1",
+        "fabric-networking-api-v1",
+        "fabric-registry-sync-v0",
+        "fabric-renderer-api-v1",
+        "fabric-rendering-fluids-v1",
+        "fabric-rendering-v1",
+        "fabric-resource-loader-v1",
+        "fabric-transitive-access-wideners-v1",
         "sodium"
       ],
-      "projectUrl": "https://www.curseforge.com/minecraft/mc-mods/sodium",
-      "fileUrl": "https://modrinth.com/mod/AANobbMI/version/oDyChBjA",
-      "releaseType": "release",
-      "modrinthVersionId": "oDyChBjA",
-      "downloadUrl": "https://cdn.modrinth.com/data/AANobbMI/versions/oDyChBjA/sodium-neoforge-0.9.4%2Bmc26.3.jar",
-      "authorHashes": {
-        "sha512": "d561955f235aeda5cf2ed975ab11d9040c6b0c7422945b476fd6f3911b6ac23a795cea4f898273568dc82b85d59073c10db2044e0c09889171cb8eec61c26f63",
-        "sha1": "ee1199a08c7c2ab33189645a09c33cc9db849af3"
-      },
-      "role": "required-iris-renderer"
+      "releaseType": "release"
     },
     {
-      "path": "mods/lanmc-pause-actions-1.0.2.jar",
-      "sizeBytes": 14601,
-      "sha256": "93da6099ca5468eb548144803b0a417e7776a4859c357844b1cd925efead358b",
+      "projectUrl": "https://modrinth.com/mod/YL57xq9U",
+      "fileUrl": "https://modrinth.com/mod/YL57xq9U/version/nBF8yX1c",
+      "hashes": {
+        "sha512": "3b5e22f800751527dc4aec523b63cee8f227de561f191b639a82fc82439a53e3a6bfc3be9388c811511076c61744489e3c9d273c5c954f4ee3c70c81d5c0e0a2",
+        "sha1": "add77f9aecc9426eb8ed566d90115a2b88c672fa"
+      },
+      "downloadUrl": "https://cdn.modrinth.com/data/YL57xq9U/versions/nBF8yX1c/iris-fabric-1.12.5%2Bmc26.4.1.jar",
+      "path": "mods/iris-fabric-1.12.5+mc26.4.1.jar",
+      "sha256": "86b1bc1c18d1ea41d2a752a35ec1f1b4bf2fc0f5c957fda5895ba1fcc247f51d",
+      "sizeBytes": 3358877,
+      "role": "shader-loader",
+      "modIds": [
+        "fabric-api-base",
+        "fabric-key-mapping-api-v1",
+        "fabric-screen-api-v1",
+        "io_github_douira_glsl-transformer",
+        "iris",
+        "org_anarres_jcpp",
+        "org_antlr_antlr4-runtime"
+      ],
+      "releaseType": "release"
+    },
+    {
+      "sourcePath": "tools/pause-actions/fabric",
+      "projectUrl": "https://github.com/MarkZamore/Minecraft-26.3/tree/main/tools/pause-actions",
+      "clientOnly": true,
+      "path": "mods/lanmc-pause-actions-1.1.0.jar",
+      "sha256": "9a535a0a9801897829a837724a39928728c954db9b9b21af571a3096b1b92cf6",
+      "sizeBytes": 8648,
+      "role": "client-native-lan-reporting-slot",
       "modIds": [
         "lanmc_pause_actions"
       ],
-      "projectUrl": "https://github.com/MarkZamore/Minecraft-26.3/tree/main/tools/pause-actions",
-      "releaseType": "release",
-      "sourcePath": "tools/pause-actions/src",
-      "role": "client-native-lan-reporting-slot",
-      "clientOnly": true
+      "releaseType": "release"
     }
   ]
 }

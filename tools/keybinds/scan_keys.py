@@ -17,7 +17,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parent.parent
-IRIS_SHA256 = "368430e3870eea6e6a19c33bf369dc00519364cd40abed9ef342a1e278891abf"
+IRIS_SHA256 = "86b1bc1c18d1ea41d2a752a35ec1f1b4bf2fc0f5c957fda5895ba1fcc247f51d"
 
 
 def parse_iris_mappings(bytecode: str, native_names: dict) -> list[dict]:
@@ -154,19 +154,19 @@ def scan(client: Path, javap: str) -> dict:
                     "iris.keybind.shaderPackSelection": "key.keyboard.i", "iris.keybind.wireframe": "key.keyboard.unknown"}
         if (iris_mappings is None or len(iris_mappings) != 4 or
                 {row["name"]: row["default"] for row in iris_mappings} != expected):
-            raise ValueError("Iris 1.12.3 registration changed")
+            raise ValueError("Iris 1.12.5 registration changed")
         mappings.extend(iris_mappings)
     runtime = json.loads((REPO / "portable-pack.json").read_text(encoding="utf-8"))
-    if runtime["loader"]["type"].lower() != "neoforge":
-        raise ValueError("This scanner expects the NeoForge client")
-    return {"minecraftVersion": runtime["minecraftVersion"], "neoForgeVersion": runtime["loader"]["version"],
+    if runtime["loader"]["type"].lower() != "fabric":
+        raise ValueError("This scanner expects the Fabric client")
+    return {"minecraftVersion": runtime["minecraftVersion"], "fabricLoaderVersion": runtime["loader"]["version"],
             "clientSha256": hashlib.sha256(client.read_bytes()).hexdigest(),
             "modSha256": mods, "mappings": mappings}
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--client", required=True, type=Path, help="actual named client jar used by the selected NeoForge profile")
+    parser.add_argument("--client", required=True, type=Path, help="actual named client jar used by the selected Fabric profile")
     parser.add_argument("--javap", default=shutil.which("javap") or "javap")
     parser.add_argument("--verify", action="store_true", help="compare to snapshot without writing it")
     args = parser.parse_args()

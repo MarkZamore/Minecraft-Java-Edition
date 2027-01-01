@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
   "policy": "steam-only-automatic-server-list-v1",
-  "reviewedInventorySha256": "44331c6fc8b7e93b27bff8719dd9fb0ab2bb9ce5105802ae06ecefdab9c69a48",
+  "reviewedInventorySha256": "1ea984806c8ee083d9cf40caca7bae7621e34a0fcfed42c74fe2f0667b326e75",
   "reviewedManifestRevision": "local",
-  "reviewedManifestSha256": "0eeebc8a70fff5f9fafdecc4db187d749db634091d09d1149078e61412cc11bb",
+  "reviewedManifestSha256": "5b0c8844555a32db9348b60a694eacb8cceda0527a969d68cd531bc115052e7e",
   "scope": "Exact current delivery, no shipped NBT seeds, reviewed text menus and automatic-list selectors. New binary/config/script/resource input requires explicit re-audit before publication.",
   "personalServerLists": "Never read or rewritten; manually saved addresses are preserved.",
   "autoRepin": false,
   "checkerSource": "https://github.com/MarkZamore/LANMinecraft/blob/940a5629a231eb608bad3b0772df0a5c8623966f/tools/PackData/ServerPolicy/public_server_policy.py",
-  "reviewUpdateReason": "Reviewed Iris 1.12.3 and Sodium 0.9.4 including nested JARs. No server seeds, server-list or connection hooks. MixinQuickPlayDev checks the development environment and opens local levels only. MixinTitleScreen calls Iris.onLoadingComplete. Pause Actions and Minecraft unchanged."
+  "reviewUpdateReason": "Reviewed 26.4.1 Fabric client, pause actions, four top-level mods, nested dependencies and resources. Fabric PackRepositoryMixin.shouldAddServerSource belongs to resource pack discovery. No multiplayer list seed, automatic public server injection or joinserver action. Private server lists are outside this delivery."
 }

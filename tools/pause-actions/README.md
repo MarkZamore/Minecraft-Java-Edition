@@ -1,4 +1,20 @@
-# Pause Actions
+# Pause Menu Actions 1.1.0
+
+Fabric использует [клиентские миксины](fabric/src/lanmc/pauseactions) и [контракт](fabric/contract.json). Общие классы SteamWorldDiscovery и ButtonActionAccessor сохранены в src/main/java. Публикация мира уведомляет обработчик Steam только после успешного открытия LAN. Родительский экран сохраняется при открытии жалоб. Подписи на русском и английском включены в JAR.
+
+Сборку выполняйте из корня на JDK 25, в новом временном каталоге. Аргумент `WORK` замените абсолютным путём. Для последней команды укажите проверенный JAR общего агента.
+
+```text
+python -B tools/pause-actions/fabric/resolve.py WORK
+python -B tools/pause-actions/fabric/build.py WORK/classpath.txt WORK
+python -B tools/network-logging-proof/verify_fabric.py WORK/classpath.txt
+python -B tools/pause-actions/verify_native.py --cache-dir WORK --jar WORK/lanmc-pause-actions-1.1.0.jar
+python -B tools/pause-actions/verify_discovery_bridge.py --cache-dir WORK --jar WORK/lanmc-pause-actions-1.1.0.jar --agent AGENT
+```
+
+Проверяйте совпадение байтов JAR с `mods` и SHA256 с [активным списком](../distribution-lock.json). Зафиксированные входы находятся в [inputs.json](fabric/inputs.json). Для защиты подписи от исчезновения генератор проверяет обе локали и обязательный ключ жалоб.
+
+## История NeoForge до 26.3
 
 Клиентское меню этой сборки: mod ID `lanmc_pause_actions`, версия 1.0.1. На месте штатной кнопки «Настройки мира» находится «Открыть для сети» до публикации и «Жалобы» после неё. Для подключённого участника без встроенного сервера сразу доступны жалобы. Прежний `lanmc_world_menu` полностью отменён и остаётся только исторической exact-hash записью для удаления старой копии при обновлении.
 

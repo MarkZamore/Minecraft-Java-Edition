@@ -12,7 +12,7 @@ import org.spongepowered.asm.service.MixinService;
 public final class MixinEngineProbe {
     private static final String TARGET = "net.minecraft.client.gui.components.Button";
     public static void main(String[] args) throws Exception {
-        initializeFmlEnvironment();
+
         byte[] original = bytes(TARGET);
         String mode = args.length > 6 ? args[6] : null;
         String negative = "discovery-helper-absent".equals(mode) ? null : mode;
@@ -64,35 +64,17 @@ public final class MixinEngineProbe {
         proof.put("nativeClassOriginalSha256", HexFormat.of().formatHex(java.security.MessageDigest.getInstance("SHA-256").digest(original)));
         proof.put("nativeClassTransformedBytes", transformed.length); proof.put("generatedNativeFieldReads", reads);
         proof.put("generatedNativeFieldWrites", writes); proof.put("baseline", baseline); proof.put("execution", execute(transformed, true, args));
-        proof.put("fmlEnvironment", "Genuine FMLLoader CLIENT/PROD context constructor plus genuine empty LoadingModList; no discovery or game main");
+        proof.put("host", "Fabric named client, offline Mixin engine");
         String json = new com.google.gson.GsonBuilder().setPrettyPrinting().create().toJson(proof);
         Files.writeString(output.resolve("proof.json"), json + "\n");
         System.out.println("ACTUAL_MIXIN_BUTTON_ACCESSOR_PASS " + new com.google.gson.Gson().toJson(proof));
-    }
-    private static void initializeFmlEnvironment() throws Exception {
-        // The patched SharedConstants reads the genuine loader's client/production
-        // environment. Invoke only its context constructor, never create()/discovery
-        // or a client entry point, which would initialize platform/UI services.
-        Class<?> loader = Class.forName("net.neoforged.fml.loading.FMLLoader");
-        Class<?> dist = Class.forName("net.neoforged.api.distmarker.Dist");
-        var constructor = loader.getDeclaredConstructor(ClassLoader.class, String[].class, dist, boolean.class, Path.class);
-        constructor.setAccessible(true);
-        @SuppressWarnings({"unchecked", "rawtypes"}) Object client = Enum.valueOf((Class)dist, "CLIENT");
-        String minecraft = Objects.requireNonNull(System.getProperty("pauseactions.probe.minecraftVersion"), "selected Minecraft version");
-        String neoforge = Objects.requireNonNull(System.getProperty("pauseactions.probe.neoforgeVersion"), "selected NeoForge version");
-        Object context = constructor.newInstance(MixinEngineProbe.class.getClassLoader(), new String[]{"--fml.neoForgeVersion", neoforge, "--fml.mcVersion", minecraft},
-                client, true, Path.of(".").toAbsolutePath().normalize());
-        Class<?> modList = Class.forName("net.neoforged.fml.loading.LoadingModList");
-        Object emptyMods = modList.getMethod("of", List.class, List.class, List.class, List.class, List.class, Map.class)
-                .invoke(null, List.of(), List.of(), List.of(), List.of(), List.of(), Map.of());
-        var loadingMods = loader.getDeclaredField("loadingModList"); loadingMods.setAccessible(true); loadingMods.set(context, emptyMods);
     }
     private static Object execute(byte[] button, boolean transformed, String[] args) throws Exception {
         ClassLoader child = new ClassLoader(MixinEngineProbe.class.getClassLoader()) {
             @Override protected Class<?> loadClass(String name, boolean resolve) throws ClassNotFoundException {
                 if (!name.startsWith("net.minecraft.") && !name.startsWith("com.mojang.math.") && !name.startsWith("com.mojang.blaze3d.")
                         && !name.startsWith("com.mojang.realmsclient.") && !name.startsWith("lanmc.pauseactions.")
-                        && !name.startsWith("net.neoforged.neoforge.") && !name.startsWith("proof.exec.")) return super.loadClass(name, resolve);
+                        && !name.startsWith("proof.exec.")) return super.loadClass(name, resolve);
                 synchronized (getClassLoadingLock(name)) {
                     Class<?> found = findLoadedClass(name);
                     if (found == null) {

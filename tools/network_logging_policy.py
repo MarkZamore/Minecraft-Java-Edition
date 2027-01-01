@@ -24,8 +24,8 @@ SELECTOR = "-Dlog4j.configurationFile=config/log4j2.xml"
 LOGGER = "net.minecraft.network.Connection"
 MESSAGES = ["Failed to sent packet", "Double fault", "Skipping packet due to errors", "Timeout"]
 MESSAGE_PATTERN = "^(" + "|".join(MESSAGES) + ")$"
-SUPPORTED_MINECRAFT = {"1.20.1", "1.21.1", "26.3"}
-REFERENCE_SHA256 = "9e7b9918b6ede54f7393ed3d307e51a2edb032b98c12f069f5df976bcf940b89"
+SUPPORTED_MINECRAFT = {"1.20.1", "1.21.1", "26.3", "26.4.1"}
+REFERENCE_SHA256 = "0eb370dc5855a83d3b31911898f64282ef61f5794c889c21f091511df6cdfe71"
 BLOCK = '''        <!-- Preserve only Connection's caught throwable diagnostics, without its packet DEBUG stream. -->
         <Logger level="DEBUG" name="net.minecraft.network.Connection">
             <Filters>

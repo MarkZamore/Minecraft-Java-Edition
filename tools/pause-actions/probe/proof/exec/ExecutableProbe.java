@@ -31,7 +31,7 @@ import net.minecraft.server.permissions.LevelBasedPermissionSet;
 import net.minecraft.server.players.NameAndId;
 import net.minecraft.server.players.ServerOpList;
 import net.minecraft.world.level.storage.WorldData;
-import net.neoforged.neoforge.client.event.ScreenEvent;
+
 import org.objectweb.asm.*;
 import org.objectweb.asm.tree.*;
 import sun.misc.Unsafe;
@@ -39,7 +39,7 @@ import sun.misc.Unsafe;
 /** Actual native types; only publication, navigation and feedback cross recording boundaries. */
 public final class ExecutableProbe {
     private static final Unsafe UNSAFE = unsafe();
-    private static final String ORIGINAL = "options.worldOptions.button", LAN = "menu.multiplayerOptions.button", REPORTS = "menu.playerReporting";
+    private static final String ORIGINAL = "options.worldOptions.button", LAN = "menu.multiplayerOptions.button", REPORTS = "lanmc.pause.reports";
     private static int assertions;
 
     public static Map<String, Object> run(boolean transformed, String[] args) throws Exception {
@@ -68,6 +68,9 @@ public final class ExecutableProbe {
         Object previous = singleton.get(null);
         check(previous == null, "offline probe starts without a constructed Minecraft client");
         RecordingMinecraft minecraft = allocate(RecordingMinecraft.class);
+        set(minecraft, "font", new net.minecraft.client.gui.Font(null) {
+            @Override public int width(net.minecraft.util.FormattedCharSequence caption) { return 0; }
+        });
         RecordingGui gui = allocate(RecordingGui.class);
         RecordingChat chat = allocate(RecordingChat.class); chat.messages = new ArrayList<>();
         RecordingNarrator narrator = allocate(RecordingNarrator.class); narrator.messages = new ArrayList<>();
@@ -85,7 +88,7 @@ public final class ExecutableProbe {
         server.setSingleplayerProfile(new com.mojang.authlib.GameProfile(host.id(), host.name()));
         var playerList = allocate(IntegratedPlayerList.class);
         set(playerList, "server", server);
-        set(playerList, "playersView", List.of());
+        set(playerList, "players", List.of());
         set(playerList, "ops", new ServerOpList(new File("unused-ops.json"), null));
         set(server, "playerList", playerList);
         set(server, "worldData", Proxy.newProxyInstance(WorldData.class.getClassLoader(), new Class<?>[] {WorldData.class},
@@ -146,13 +149,13 @@ public final class ExecutableProbe {
             press(cell.world);
             check(gui.screen() instanceof SocialInteractionsScreen && server.attempts == 1, "published host invokes actual native Reports screen constructor without publication");
             SocialInteractionsScreen hostReports = (SocialInteractionsScreen) gui.screen();
-            check(get(hostReports, "lastScreen") == cell.pause, "native host Reports screen preserves pause parent");
+            check(get(hostReports, "backgroundScreen") == cell.pause, "native host Reports screen preserves pause parent");
             hostReports.onClose(); check(gui.screen() == cell.pause, "actual Reports onClose returns through recording Gui navigation boundary");
 
             set(minecraft, "singleplayerServer", null); set(minecraft, "isLocalServer", false); render(cell.pause);
             check(key(cell.world).equals(REPORTS), "guest sees Reports, never Open to LAN");
             press(cell.world);
-            check(gui.screen() instanceof SocialInteractionsScreen && get(gui.screen(), "lastScreen") == cell.pause && server.attempts == 1, "guest opens actual native Reports with parent and no publication attempt");
+            check(gui.screen() instanceof SocialInteractionsScreen && get(gui.screen(), "backgroundScreen") == cell.pause && server.attempts == 1, "guest opens actual native Reports with parent and no publication attempt");
             int navigationCount = gui.navigations;
             press(cell.world); check(gui.navigations == navigationCount, "stale guest action does not replace Reports");
 
@@ -182,7 +185,7 @@ public final class ExecutableProbe {
             check(gui.screen() == replacement && server.attempts == 5, "publication cannot close a replacement screen");
             OtherScreen other = screen(OtherScreen.class); Button otherWorld = button(nativeCaption, ignored -> original.incrementAndGet()); add(other, otherWorld);
             Button.OnPress otherAction = accessor(otherWorld).lanmc$getOnPress();
-            PauseActions.onScreenInit(post(other)); render(other);
+            render(other);
             check(accessor(otherWorld).lanmc$getOnPress() == otherAction && key(otherWorld).equals(ORIGINAL), "non-pause screen with exact native caption is untouched");
             check(server.otherOverloadCalls == 0 && original.get() == 0, "no settings-changing overload or original WorldOptions callback executed");
             check(!(gui.screen() instanceof WorldOptionsScreen), "final navigation never exposes WorldOptions");
@@ -261,9 +264,15 @@ public final class ExecutableProbe {
             boolean forbiddenReference = false;
             for (var entry : zip.stream().filter(e -> e.getName().endsWith(".class")).toList()) {
                 ClassNode component = new ClassNode(); new ClassReader(zip.getInputStream(entry)).accept(component, 0);
-                if (component.name.equals("lanmc/pauseactions/PauseActions")) {
-                    check(clientOnly(annotation(component, "/Mod;"), "dist"), "packaged mod entry point is explicitly client-only");
-                    check(clientOnly(annotation(component, "/EventBusSubscriber;"), "value"), "packaged event subscriber is explicitly client-only");
+                if (component.name.equals("lanmc/pauseactions/mixin/PauseScreenMixin")) {
+                    check(component.invisibleAnnotations.stream().anyMatch(ann -> ann.desc.endsWith("/Mixin;")),
+                            "pause screen mixin required");
+                    for (String method : List.of("onScreenInit", "onScreenRender")) {
+                        check(component.methods.stream().flatMap(m -> ops(m).stream())
+                                .anyMatch(ins -> ins instanceof MethodInsnNode call
+                                && call.owner.equals("lanmc/pauseactions/PauseActions") && call.name.equals(method)),
+                                "missing callback " + method);
+                    }
                 }
                 if (component.name.equals("lanmc/pauseactions/PauseActions$PauseAction")) {
                     verifyDiscoveryNotification(component);
@@ -408,10 +417,13 @@ public final class ExecutableProbe {
     }
     private static void metadata(Path jar, String[] args) throws Exception {
         try (var zip = new ZipFile(jar.toFile())) {
-            var pack = com.google.gson.JsonParser.parseString(new String(zip.getInputStream(zip.getEntry("pack.mcmeta")).readAllBytes(), StandardCharsets.UTF_8)).getAsJsonObject().get("pack");
-            for (var pair : List.of(Map.entry(PackType.CLIENT_RESOURCES, new PackFormat(Integer.parseInt(args[2]), Integer.parseInt(args[3]))), Map.entry(PackType.SERVER_DATA, new PackFormat(Integer.parseInt(args[4]), Integer.parseInt(args[5]))))) {
-                var result = PackMetadataSection.forPackType(pair.getKey()).codec().parse(com.mojang.serialization.JsonOps.INSTANCE, pack);
-                check(result.result().orElseThrow().supportedFormats().isValueInRange(pair.getValue()), "actual native pack metadata codec accepts current format");
+            var meta = com.google.gson.JsonParser.parseString(new String(zip.getInputStream(zip.getEntry("fabric.mod.json")).readAllBytes(), StandardCharsets.UTF_8)).getAsJsonObject();
+            check(meta.get("environment").getAsString().equals("client"), "client-only Fabric mod");
+            check(meta.getAsJsonObject("depends").get("minecraft").getAsString().equals("26.4.1"), "target Minecraft");
+            for (var locale : List.of("en_us", "ru_ru")) {
+                var entry = zip.getEntry("assets/lanmc_pause_actions/lang/" + locale + ".json");
+                var label = com.google.gson.JsonParser.parseString(new String(zip.getInputStream(entry).readAllBytes(), StandardCharsets.UTF_8)).getAsJsonObject().get(REPORTS).getAsString();
+                check(!label.isBlank() && !label.equals(REPORTS), "translated reports label");
             }
         }
     }
@@ -431,15 +443,15 @@ public final class ExecutableProbe {
     }
     private static List<AbstractWidget> gridWidgets(GridLayout grid) { var widgets = new ArrayList<AbstractWidget>(); grid.visitWidgets(widgets::add); return widgets; }
     private static Button button(Component caption, Button.OnPress action) { return Button.builder(caption, action).bounds(0, 0, 98, 20).build(); }
-    private static void press(Button button) { button.onPress(new KeyEvent(13, 0, 0)); }
+    private static void press(Button button) { button.onPress(new KeyEvent(13, 0, 0, false)); }
     private static ButtonActionAccessor accessor(Button button) { return (ButtonActionAccessor) button; }
     private static String key(Button button) { return key(button.getMessage()); }
     private static String key(Component caption) { return ((TranslatableContents) caption.getContents()).getKey(); }
     private static int[] geometry(Button button) { return new int[]{button.getX(), button.getY(), button.getWidth(), button.getHeight()}; }
-    @SuppressWarnings("unchecked") private static ScreenEvent.Init.Post post(Screen screen) {
-        return new ScreenEvent.Init.Post(screen, (List<GuiEventListener>) screen.children(), widget -> add(screen, widget), widget -> { throw new AssertionError("in-place policy must not remove native controls"); });
+    private static PauseScreen post(PauseScreen screen) { return screen; }
+    private static void render(Screen screen) {
+        if (screen instanceof PauseScreen pause) PauseActions.onScreenRender(pause);
     }
-    private static void render(Screen screen) { PauseActions.onScreenRender(new ScreenEvent.Render.Pre(screen, null, 0, 0, 0)); }
     private static void add(Screen screen, GuiEventListener widget) {
         try { Method method = Screen.class.getDeclaredMethod("addRenderableWidget", GuiEventListener.class); method.setAccessible(true); method.invoke(screen, widget); }
         catch (ReflectiveOperationException failure) { throw new AssertionError(failure); }

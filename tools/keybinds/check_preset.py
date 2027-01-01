@@ -71,7 +71,7 @@ def main() -> None:
     mappings = parse((REPO / "launcher/controls-preset.txt").read_text(encoding="utf-8"))
     overlaps, problems = validate(mappings, registry, allowances)
     descriptor = json.loads((REPO / "portable-pack.json").read_text(encoding="utf-8"))
-    if descriptor["minecraftVersion"] != registry["minecraftVersion"] or descriptor["loader"] != {"type": "neoforge", "version": registry["neoForgeVersion"]}:
+    if descriptor["minecraftVersion"] != registry["minecraftVersion"] or descriptor["loader"] != {"type": "fabric", "version": registry["fabricLoaderVersion"]}:
         problems.append("Minecraft/loader version changed; re-scan the actual named client")
     current_mods = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in (REPO / "mods").glob("*.jar")}
     if current_mods != registry["modSha256"]:

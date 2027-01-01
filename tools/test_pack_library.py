@@ -19,7 +19,7 @@ class LibraryPublisherTests(unittest.TestCase):
         (self.pack / "mods").mkdir(parents=True)
         (self.pack / "library").mkdir()
         source = pathlib.Path(__file__).resolve().parent.parent
-        self.runtime = json.loads((source / "portable-pack.json").read_text(encoding="utf-8"))
+        self.runtime = dict(schemaVersion=1, minecraftVersion="26.3", loader=dict(type="neoforge", version="26.3.0.99"))
         (self.pack / "portable-pack.json").write_text(json.dumps(self.runtime))
         self.content = json.loads((source / "library/content.json").read_text(encoding="utf-8"))
         self.pages = json.loads((source / "library/mod-pages.json").read_text(encoding="utf-8"))
@@ -48,7 +48,21 @@ class LibraryPublisherTests(unittest.TestCase):
     def write_content(self):
         (self.pack / "library/content.json").write_text(json.dumps(self.content))
 
-    def test_current_neoforge_names_links_and_stable_identity_are_published(self):
+    def test_fabric_delivery(self):
+        root = pathlib.Path(__file__).resolve().parent.parent
+        with zipfile.ZipFile(io.BytesIO(build_library(root, "revision-two"))) as archive:
+            data = json.loads(archive.read("library.json"))
+        self.assertEqual("26.4.1", data["minecraftVersion"])
+        self.assertEqual("fabric", data["loader"])
+        self.assertEqual("minecraft-26-2", data["id"])
+        loaded = {m["id"] for m in data["mods"] if m["isLoadedMod"]}
+        self.assertTrue(set(CURRENT_MODS) | {"fabric-api"} <= loaded)
+        self.assertNotIn("emi", loaded)
+        locked = json.loads((root / "tools/distribution-lock.json").read_bytes())
+        self.assertEqual("0.20.1", locked["loader"]["version"])
+        self.assertEqual(loaded, {i for row in locked["files"] for i in row["modIds"]})
+
+    def test_previous_neoforge_names_links_and_stable_identity_are_published(self):
         with zipfile.ZipFile(io.BytesIO(build_library(self.pack, "revision-one"))) as archive:
             data = json.loads(archive.read("library.json"))
         mods = {mod["id"]: mod for mod in data["mods"]}
@@ -63,8 +77,7 @@ class LibraryPublisherTests(unittest.TestCase):
         self.assertEqual("26.3", data["minecraftVersion"])
         self.assertEqual("neoforge", data["loader"])
         self.assertEqual("26.3.0.99", self.runtime["loader"]["version"])
-        locked = json.loads((pathlib.Path(__file__).resolve().parent / "distribution-lock.json").read_text(encoding="utf-8"))
-        self.assertEqual(set(CURRENT_MODS), {mod_id for row in locked["files"] for mod_id in row["modIds"]})
+
         self.assertEqual("revision-one", data["revision"])
         self.assertEqual("minecraft-26-2", data["id"])
         self.assertEqual("Minecraft Java Edition", data["relativePath"])
