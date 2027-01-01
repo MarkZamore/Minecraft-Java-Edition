@@ -159,3 +159,9 @@ jobs:
             gone=$((gone + 1))
           done < <(comm -23 had.txt wanted.txt)
           echo "$kept asset(s) already published, $sent uploaded, $gone removed"
+
+  verify-catalog-preview:
+    needs: publish
+    permissions:
+      contents: read
+    uses: MarkZamore/LANMinecraft/.github/workflows/verify-pack-preview.yml@419115fcde79141fc20203957e192f8bc055d802
